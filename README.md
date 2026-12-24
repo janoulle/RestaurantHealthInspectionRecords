@@ -28,3 +28,5 @@ The full legacy Android build, retired Firebase/Fabric/AWS/Yelp clients, release
 The TLS fixtures pin test DNS and the listener to the same IPv4 loopback address. Otherwise a rejected handshake could be followed by an unrelated IPv6 connection refusal and hide the certificate-specific result. Trust and hostname checks remain the production defaults; only the synthetic listener address is controlled.
 
 The hosted JDK trust store is mounted read-only into the test container. Its original path can be a symlink to a host system file absent from the test image; that produced an empty trust-root error, not the expected rejection of a self-signed fixture. A separate test now requires the existing default trust roots before the TLS cases can pass. No certificate verification is disabled or weakened.
+
+The reviewed transport graph contains 18 resolved records. All nine scoped tests passed and its offline advisory scan had zero matches. The committed lock is now strict; routine CI neither regenerates it nor substitutes provider fixtures for a full Android build. Final exact-head validation remains required after committing that lock.

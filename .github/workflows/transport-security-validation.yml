@@ -38,7 +38,7 @@ jobs:
           test "$(command -v java)" = "$JAVA_HOME/bin/java"
           java -XshowSettings:properties -version 2>&1 | tee "$RUNNER_TEMP/java-runtime-properties.txt"
           grep -Eq 'java.runtime.version = 17\.0\.21\.1\+2(-LTS)?$' "$RUNNER_TEMP/java-runtime-properties.txt"
-          gradle --no-daemon --no-scan --console=plain -p tooling/http-validation -PgenerateSecurityLocks resolveSecurityDependencies
+          gradle --no-daemon --no-scan --console=plain -p tooling/http-validation resolveSecurityDependencies
           printf 'GRADLE_INSTALLATION=%s\n' "$(dirname "$(dirname "$(readlink -f "$(command -v gradle)")")")" >> "$GITHUB_ENV"
           trust_store=$(readlink -f "$JAVA_HOME/lib/security/cacerts")
           test -s "$trust_store"
@@ -68,14 +68,7 @@ jobs:
             -e PATH="$JAVA_HOME/bin:$GRADLE_INSTALLATION/bin:/usr/local/bin:/usr/bin:/bin" \
             -v "$JAVA_TRUST_STORE:/test-ca-store:ro" -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE:rw" -v "$JAVA_HOME:$JAVA_HOME:ro" -v "$GRADLE_INSTALLATION:$GRADLE_INSTALLATION:ro" \
             -w "$GITHUB_WORKSPACE" "$TEST_IMAGE" \
-            gradle --offline --no-daemon --no-scan --console=plain -p tooling/http-validation -PgenerateSecurityLocks --write-locks test
-      - name: Preserve the initial transport lock candidate
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: transport-lock-candidate
-          path: tooling/http-validation/gradle.lockfile
-          if-no-files-found: error
+            gradle --offline --no-daemon --no-scan --console=plain -p tooling/http-validation test
       - name: Prepare the verified scanner and public databases
         shell: bash
         run: |
@@ -131,12 +124,11 @@ jobs:
             -e OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY=/db \
             -v "$RUNNER_TEMP/osv-db:/db:ro" -v "$RUNNER_TEMP/osv-fixture:/source:ro" -v "$RUNNER_TEMP/osv-results:/results" \
             local/offline-osv:2.8.1 scan source --offline --no-resolve --format=json --output=/results/fixture-patched.json /source
-      - name: Export tracked source and the candidate transport lock only
+      - name: Export tracked source and its committed transport lock
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/audit-source/tooling/http-validation" "$RUNNER_TEMP/osv-extra"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/audit-source"
-          cp tooling/http-validation/gradle.lockfile "$RUNNER_TEMP/audit-source/tooling/http-validation/gradle.lockfile"
       - name: Scan the supported source and resolved transport graph without network access
         run: |
           docker run --rm --network=none --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
