@@ -29,6 +29,20 @@ The TLS fixtures pin test DNS and the listener to the same IPv4 loopback address
 
 The hosted JDK trust store is mounted read-only into the test container. Its original path can be a symlink to a host system file absent from the test image; that produced an empty trust-root error, not the expected rejection of a self-signed fixture. A separate test now requires the existing default trust roots before the TLS cases can pass. No certificate verification is disabled or weakened.
 
-The reviewed transport graph contains 18 resolved records. All nine scoped tests passed and its offline advisory scan had zero matches. The committed lock is now strict; routine CI neither regenerates it nor substitutes provider fixtures for a full Android build. Final exact-head validation remains required after committing that lock.
+The reviewed transport graph contains 18 resolved records. All nine scoped tests passed and its offline advisory scan had zero matches. The committed lock is now strict; routine CI neither regenerates it nor substitutes provider fixtures for a full Android build. The exact reviewed merge passed its hosted checks; later changes still require their own exact-head validation.
 
 Source-reference review found that the AWS Android SDK was used only to return the fixed `us-east-1` region string; the old Cognito initialization is commented out. The equivalent string removes those unused SDKs. Unused AutoValue processors and Guice are removed too. The build task that printed a Maps key is removed. Existing client-side AWS signing and embedded-secret architecture still need a separate migration; no signing algorithm or credential is changed here.
+
+## Transport version alignment
+
+The old Android `resolutionStrategy.force` still selected OkHttp 3.7.0 even
+after the dependency declaration requested 4.12.0. That override is removed.
+The Android build and isolated test module now load the same small version
+script for Retrofit, OkHttp and Commons Text. A future version update must
+change this single owner and refresh the strict test lock through review.
+
+The existing nine hosted tests and 18-record audit validate this scoped
+transport contract. They still do not resolve the complete legacy Android
+graph or build an APK. The remaining Android/Firebase/Fabric migration and
+provider/backend boundaries above remain open. No private Gradle properties,
+keystore, provider account or owner-Mac project execution is used.
