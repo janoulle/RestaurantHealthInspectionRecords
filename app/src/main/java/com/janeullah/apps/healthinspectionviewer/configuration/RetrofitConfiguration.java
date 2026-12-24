@@ -1,13 +1,11 @@
 package com.janeullah.apps.healthinspectionviewer.configuration;
 
-import com.facebook.stetho.okhttp3.StethoInterceptor;
 import com.janeullah.apps.healthinspectionviewer.constants.HerokuConstants;
 import com.janeullah.apps.healthinspectionviewer.services.aws.AwsElasticSearchService;
 import com.janeullah.apps.healthinspectionviewer.services.heroku.HerokuElasticSearchService;
 import com.janeullah.apps.healthinspectionviewer.services.yelp.YelpService;
 
 import okhttp3.OkHttpClient;
-import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
@@ -47,17 +45,13 @@ public final class RetrofitConfiguration {
     }
 
     private static void setOkHttpClient() {
-        // https://github.com/codepath/android_guides/wiki/Debugging-with-Stetho
-        HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
-        logging.setLevel(HttpLoggingInterceptor.Level.BODY);
-
-        httpClient =
-                new OkHttpClient.Builder()
-                        .addNetworkInterceptor(new StethoInterceptor())
-                        .addInterceptor(logging);
+        httpClient = new OkHttpClient.Builder();
     }
 
     private static Retrofit.Builder getRetrofitBuilder(String apiBaseUrl) {
+        if (apiBaseUrl == null || !apiBaseUrl.startsWith("https://")) {
+            throw new IllegalArgumentException("Provider endpoints require HTTPS");
+        }
         return new Retrofit.Builder()
                 .addConverterFactory(GsonConverterFactory.create())
                 .client(httpClient.build())

@@ -13,7 +13,6 @@ import android.util.Log;
 import android.view.MenuItem;
 import android.widget.Toast;
 
-import com.facebook.stetho.Stetho;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.MapView;
@@ -81,7 +80,6 @@ public class RestaurantDataActivity extends BaseActivity implements OnMapReadyCa
         mDataBinding = DataBindingUtil.setContentView(this, R.layout.activity_restaurant_data);
 
         initializeFabric(this);
-        Stetho.initializeWithDefaults(this);
         ButterKnife.bind(this);
         // Obtain the FirebaseAnalytics instance.
         mFirebaseAnalytics = FirebaseAnalytics.getInstance(this);

@@ -6,7 +6,6 @@ import android.text.method.LinkMovementMethod;
 import android.view.Menu;
 import android.widget.TextView;
 
-import com.facebook.stetho.Stetho;
 import com.google.firebase.analytics.FirebaseAnalytics;
 import com.google.firebase.perf.metrics.AddTrace;
 import com.janeullah.apps.healthinspectionviewer.R;
@@ -30,7 +29,6 @@ public class LegalActivity extends BaseActivity {
         setContentView(R.layout.activity_legal);
 
         initializeFabric(this);
-        Stetho.initializeWithDefaults(this);
         ButterKnife.bind(this);
         // Obtain the FirebaseAnalytics instance.
         mFirebaseAnalytics = FirebaseAnalytics.getInstance(this);
