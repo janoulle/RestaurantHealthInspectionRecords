@@ -49,6 +49,13 @@ dependencyLocking {
     lockMode = LockMode.STRICT
 }
 tasks.register('resolveSecurityDependencies') {
-    doLast { configurations.findAll { it.canBeResolved }.each { it.resolve() } }
+    doLast {
+        // Prefetch the exact graph consumed by the scoped compile/test tasks.
+        // No main application/runtime task is executed by this test build.
+        ['compileClasspath', 'testCompileClasspath', 'testRuntimeClasspath',
+         'annotationProcessor', 'testAnnotationProcessor'].each { name ->
+            configurations.getByName(name).resolve()
+        }
+    }
 }
 test { testLogging { events 'passed', 'failed', 'skipped' } }
