@@ -25,7 +25,8 @@ public class TransportSecurityTest {
     private OkHttpClient actualClient() throws Exception {
         Field field = RetrofitConfiguration.class.getDeclaredField("httpClient");
         field.setAccessible(true);
-        return ((OkHttpClient.Builder) field.get(null)).build();
+        return ((OkHttpClient.Builder) field.get(null)).build().newBuilder()
+            .dns(host -> java.util.Collections.singletonList(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}))).build();
     }
     private HeldCertificate certificate() {
         return new HeldCertificate.Builder().addSubjectAlternativeName("localhost").build();
@@ -34,7 +35,7 @@ public class TransportSecurityTest {
         MockWebServer server = new MockWebServer();
         HandshakeCertificates keys = new HandshakeCertificates.Builder().heldCertificate(cert).build();
         server.useHttps(keys.sslSocketFactory(), false);
-        server.start(InetAddress.getLoopbackAddress(), 0);
+        server.start(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}), 0);
         return server;
     }
     private OkHttpClient trustingFixtureOnly(HeldCertificate cert) throws Exception {
