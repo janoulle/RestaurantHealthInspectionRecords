@@ -42,6 +42,18 @@ public class TransportSecurityTest {
         HandshakeCertificates trust = new HandshakeCertificates.Builder().addTrustedCertificate(cert.certificate()).build();
         return actualClient().newBuilder().sslSocketFactory(trust.sslSocketFactory(), trust.trustManager()).build();
     }
+    @Test public void testRuntimeContainsTheExistingDefaultTrustRoots() throws Exception {
+        javax.net.ssl.TrustManagerFactory factory = javax.net.ssl.TrustManagerFactory.getInstance(
+            javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
+        factory.init((java.security.KeyStore) null);
+        int roots = 0;
+        for (javax.net.ssl.TrustManager manager : factory.getTrustManagers()) {
+            if (manager instanceof javax.net.ssl.X509TrustManager) {
+                roots += ((javax.net.ssl.X509TrustManager) manager).getAcceptedIssuers().length;
+            }
+        }
+        assertTrue("The existing JDK trust roots must be available in the test container", roots > 0);
+    }
     @Test public void actualClientHasNoContentLoggingOrInspectionInterceptors() throws Exception {
         assertTrue(actualClient().interceptors().isEmpty());
         assertTrue(actualClient().networkInterceptors().isEmpty());

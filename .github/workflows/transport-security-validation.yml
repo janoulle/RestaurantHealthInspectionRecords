@@ -40,6 +40,9 @@ jobs:
           grep -Eq 'java.runtime.version = 17\.0\.21\.1\+2(-LTS)?$' "$RUNNER_TEMP/java-runtime-properties.txt"
           gradle --no-daemon --no-scan --console=plain -p tooling/http-validation -PgenerateSecurityLocks resolveSecurityDependencies
           printf 'GRADLE_INSTALLATION=%s\n' "$(dirname "$(dirname "$(readlink -f "$(command -v gradle)")")")" >> "$GITHUB_ENV"
+          trust_store=$(readlink -f "$JAVA_HOME/lib/security/cacerts")
+          test -s "$trust_store"
+          printf 'JAVA_TRUST_STORE=%s\n' "$trust_store" >> "$GITHUB_ENV"
           docker pull "$TEST_IMAGE"
       - name: Run real-source TLS and compatibility checks without network access
         id: source
@@ -61,9 +64,9 @@ jobs:
           PYMANIFEST
           docker run --rm --network=none --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=1024 --memory=4g --cpus=2 \
             --tmpfs /tmp:rw,nosuid,nodev,size=1g \
-            -e HOME=/tmp -e JAVA_TOOL_OPTIONS=-Duser.home=/tmp -e CI=true -e JAVA_HOME="$JAVA_HOME" -e GRADLE_USER_HOME="$GRADLE_USER_HOME" \
+            -e HOME=/tmp -e JAVA_TOOL_OPTIONS="-Duser.home=/tmp -Djavax.net.ssl.trustStore=/test-ca-store" -e CI=true -e JAVA_HOME="$JAVA_HOME" -e GRADLE_USER_HOME="$GRADLE_USER_HOME" \
             -e PATH="$JAVA_HOME/bin:$GRADLE_INSTALLATION/bin:/usr/local/bin:/usr/bin:/bin" \
-            -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE:rw" -v "$JAVA_HOME:$JAVA_HOME:ro" -v "$GRADLE_INSTALLATION:$GRADLE_INSTALLATION:ro" \
+            -v "$JAVA_TRUST_STORE:/test-ca-store:ro" -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE:rw" -v "$JAVA_HOME:$JAVA_HOME:ro" -v "$GRADLE_INSTALLATION:$GRADLE_INSTALLATION:ro" \
             -w "$GITHUB_WORKSPACE" "$TEST_IMAGE" \
             gradle --offline --no-daemon --no-scan --console=plain -p tooling/http-validation -PgenerateSecurityLocks --write-locks test
       - name: Preserve the initial transport lock candidate
