@@ -20,3 +20,6 @@ libs/
 /keystore.properties
 keystore.properties
 /app/aws.properties
+.gradle-http-ci/
+tooling/http-validation/.gradle/
+tooling/http-validation/build/

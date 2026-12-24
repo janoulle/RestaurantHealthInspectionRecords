@@ -11,3 +11,16 @@ This is very much a work in progress. I am hoping to use this as a opportunity t
 5. Incorporate best practices on capturing metrics related to exceptional events within the app. Firebase and Fabric are both Google products that I'm leveraging for this.
 6. Incorporate best practices on managing keys and secrets. Previously, I was hardcoding the aforementioned items directly within the Java code and this time, taking advantage of gradle and learning to love my .gitignore file. Eventually, I'd like to learn more about using Proguard.
 7. There are no tests currently. Try not to judge me too harshly. 
+
+
+## Transport security maintenance
+
+The current security patch removes HTTP body/header logging, network inspection and automatic Stetho initialization. Push-token/message content is no longer printed. Firebase messaging services are private components. Provider URLs must use HTTPS, and cleartext traffic is disabled in the manifest.
+
+Retrofit 3.0.0, OkHttp 4.12.0, Commons Text 1.15.0 and JUnit 4.13.2 replace the vulnerable direct versions. Retrofit documents forward compatibility with 2.x consumers. OkHttp requires Android 5.0 (API 21), so the declared minimum rises from 16 to 21. No installed application, provider, signing key or deployment is changed.
+
+The independent `tooling/http-validation` build compiles the actual transport and binary-encoding source with Java 8 compatibility using JDK 17.0.21.1+2 and Gradle 9.9.4. Synthetic constants and empty provider interfaces isolate private configuration; they do not verify provider endpoints, query formats or authentication. Its tests exercise actual TLS rejection, hostname validation, JSON conversion, content-free transport and existing binary conversions using loopback fixtures. App execution and scans occur only on disposable hosted runners, with network disabled during tests and no real credentials.
+
+The full legacy Android build, retired Firebase/Fabric/AWS/Yelp clients, release signing and embedded-secret configuration remain migration work. The small transport test build is not an APK build or a whole-application audit. Do not distribute this application from that result alone. Private provider access must move behind an authenticated backend before API-secret fields are restored or used. No credential file was inspected, used or changed.
+
+[Retrofit compatibility](https://github.com/lysine-dev/retrofit/releases/tag/3.0.0) supports the selected compatible transport line. Restore and run the scoped check on a disposable machine with the module's `.java-version` and `gradle -p tooling/http-validation test`; use its reviewed lock. The original Android wrapper is not used by that check and remains part of the broader build migration.

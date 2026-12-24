@@ -11,7 +11,6 @@ import android.support.v7.widget.Toolbar;
 import android.util.Log;
 import android.view.MenuItem;
 
-import com.facebook.stetho.Stetho;
 import com.google.firebase.analytics.FirebaseAnalytics;
 import com.janeullah.apps.healthinspectionviewer.R;
 import com.janeullah.apps.healthinspectionviewer.async.heroku.HerokuElasticSearchRequestTask;
@@ -43,7 +42,6 @@ public class RestaurantNameSearchActivity extends BaseActivity {
         setContentView(R.layout.activity_restaurant_name_search);
 
         initializeFabric(this);
-        Stetho.initializeWithDefaults(this);
         ButterKnife.bind(this);
 
         setSupportActionBar(mToolbar);

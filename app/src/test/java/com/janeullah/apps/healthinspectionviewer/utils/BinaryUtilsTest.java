@@ -1,6 +1,6 @@
 package com.janeullah.apps.healthinspectionviewer.utils;
 
-import com.google.common.base.Charsets;
+import java.nio.charset.StandardCharsets;
 
 import org.junit.Test;
 
@@ -17,13 +17,13 @@ public class BinaryUtilsTest {
 
     @Test
     public void testStringToHexConversion_Success() throws Exception{
-        String actualHexConversion = BinaryUtils.toHex(testString.getBytes(Charsets.UTF_8));
+        String actualHexConversion = BinaryUtils.toHex(testString.getBytes(StandardCharsets.UTF_8));
         assertEquals(expectedHexConversion,actualHexConversion);
     }
 
     @Test
     public void testHexToStringConversion_Success() throws Exception{
-        String actualStringConversion = new String(BinaryUtils.fromHex(expectedHexConversion),Charsets.UTF_8);
+        String actualStringConversion = new String(BinaryUtils.fromHex(expectedHexConversion),StandardCharsets.UTF_8);
         assertEquals(testString,actualStringConversion);
     }
 }
