@@ -1,0 +1,6 @@
+// One version owner for the Android declarations and isolated transport tests.
+ext {
+    retrofit_version = '3.0.0'
+    okhttp_version = '4.12.0'
+    commons_text_version = '1.15.0'
+}
